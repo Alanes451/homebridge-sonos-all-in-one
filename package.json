@@ -1,0 +1,69 @@
+{
+  "name": "homebridge-sonos-all-in-one",
+  "displayName": "Sonos All-in-One",
+  "version": "1.0.0",
+  "description": "Sonos in Apple Home, all in one plugin: the song that plays, volume, next and previous, TV, line-in and favourites, night sound, speech enhancement with levels for Arc Ultra and Beam Ultra, groups. Finds every speaker and soundbar by itself. Local, no cloud, no account.",
+  "author": {
+    "name": "Alanes451",
+    "url": "https://github.com/Alanes451"
+  },
+  "homepage": "https://github.com/Alanes451/homebridge-sonos-all-in-one#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alanes451/homebridge-sonos-all-in-one.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Alanes451/homebridge-sonos-all-in-one/issues"
+  },
+  "keywords": [
+    "homebridge-plugin",
+    "supports-hap",
+    "homebridge",
+    "homekit",
+    "apple-home",
+    "siri",
+    "sonos",
+    "speaker",
+    "speakers",
+    "soundbar",
+    "arc",
+    "beam",
+    "ultra",
+    "ray",
+    "era",
+    "move",
+    "roam",
+    "amp",
+    "volume",
+    "now-playing",
+    "favourites",
+    "favorites",
+    "night-sound",
+    "night-mode",
+    "speech-enhancement",
+    "dialog",
+    "multiroom",
+    "music",
+    "tv"
+  ],
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "lib",
+    "config.schema.json",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "homebridge": "^1.8.0 || ^2.0.0",
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
+  },
+  "scripts": {
+    "lint": "standard",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "devDependencies": {
+    "homebridge": "^2.6.0",
+    "standard": "^17.1.2"
+  },
+  "license": "MIT"
+}

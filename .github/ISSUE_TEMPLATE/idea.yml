@@ -1,0 +1,11 @@
+name: Idea
+description: What would you like to do with Sonos in Apple Home?
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Best with an example from your day, such as "when I come home, the kitchen should play my favourite radio".
+    validations:
+      required: true

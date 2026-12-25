@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="A house that is a loudspeaker">
+  <rect width="512" height="512" rx="112" fill="#17252b"/>
+  <path d="M256 84 392 190a24 24 0 0 1 9 19v181a34 34 0 0 1-34 34H145a34 34 0 0 1-34-34V209a24 24 0 0 1 9-19Z" fill="#f6efe2" stroke="#f6efe2" stroke-width="20" stroke-linejoin="round"/>
+  <circle cx="256" cy="188" r="25" fill="#17252b"/>
+  <circle cx="256" cy="188" r="9" fill="#f2a33a"/>
+  <circle cx="256" cy="318" r="84" fill="#17252b"/>
+  <circle cx="256" cy="318" r="58" fill="none" stroke="#f2a33a" stroke-width="12"/>
+  <circle cx="256" cy="318" r="25" fill="#f2a33a"/>
+</svg>

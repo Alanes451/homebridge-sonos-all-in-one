@@ -1,0 +1,28 @@
+name: How it works with my speaker
+description: Help others by telling us which model you have and what works.
+labels: [speaker]
+title: 'Speaker: '
+body:
+  - type: input
+    id: speaker
+    attributes:
+      label: Model
+      placeholder: Arc Ultra with Sub 4 and two Era 300
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: This works
+      options:
+        - label: The song on the tile
+        - label: Next and previous
+        - label: Volume and mute
+        - label: Favourites
+        - label: TV and line-in
+        - label: Night sound and speech enhancement
+        - label: Play Along
+  - type: textarea
+    id: more
+    attributes:
+      label: What does not work, or what is missing?

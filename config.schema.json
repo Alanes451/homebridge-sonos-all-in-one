@@ -1,0 +1,160 @@
+{
+  "pluginAlias": "SonosAllInOne",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Your Sonos rooms are found automatically. Save this page, restart Homebridge and they show up in Apple Home.",
+  "footerDisplay": "The now playing tile is added separately: in the Home app tap **+**, **Add Accessory**, **More options**, choose the room and enter the Homebridge code.",
+  "schema": {
+    "type": "object",
+    "required": ["name"],
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Sonos All-in-One"
+      },
+      "language": {
+        "title": "Language of the names in Apple Home",
+        "type": "string",
+        "default": "en",
+        "oneOf": [
+          { "title": "English", "enum": ["en"] },
+          { "title": "Čeština", "enum": ["cs"] },
+          { "title": "Deutsch", "enum": ["de"] },
+          { "title": "Español", "enum": ["es"] },
+          { "title": "Français", "enum": ["fr"] },
+          { "title": "Italiano", "enum": ["it"] },
+          { "title": "Nederlands", "enum": ["nl"] },
+          { "title": "Polski", "enum": ["pl"] },
+          { "title": "Slovenčina", "enum": ["sk"] }
+        ]
+      },
+      "tile": {
+        "title": "Now playing tile",
+        "type": "boolean",
+        "default": true,
+        "description": "Shows the song and lets you choose next, previous, TV, line-in and your Sonos favourites. Works with the remote in Control Centre."
+      },
+      "volume": {
+        "title": "Volume and play/pause",
+        "type": "string",
+        "default": "fan",
+        "description": "Apple Home has no volume slider for other makers, so it is shown as a fan or a light. With a light, \"Turn off the lights\" pauses the music, too.",
+        "oneOf": [
+          { "title": "As a fan", "enum": ["fan"] },
+          { "title": "As a light", "enum": ["light"] },
+          { "title": "Do not show", "enum": ["off"] }
+        ]
+      },
+      "mute": {
+        "title": "Mute",
+        "type": "boolean",
+        "default": true
+      },
+      "nightSound": {
+        "title": "Night sound (soundbars and Amp)",
+        "type": "boolean",
+        "default": true
+      },
+      "speechEnhancement": {
+        "title": "Speech enhancement (soundbars and Amp)",
+        "type": "boolean",
+        "default": true,
+        "description": "Arc Ultra and Beam Ultra get a slider with four levels, the others a switch."
+      },
+      "playAlong": {
+        "title": "Play along (two or more rooms)",
+        "type": "boolean",
+        "default": true,
+        "description": "On: the room joins the group that plays. Off: it leaves the group."
+      },
+      "subwoofer": {
+        "title": "Subwoofer on/off",
+        "type": "boolean",
+        "default": false
+      },
+      "surrounds": {
+        "title": "Surround speakers on/off",
+        "type": "boolean",
+        "default": false
+      },
+      "shuffle": {
+        "title": "Shuffle",
+        "type": "boolean",
+        "default": false
+      },
+      "repeat": {
+        "title": "Repeat",
+        "type": "boolean",
+        "default": false
+      },
+      "skipRooms": {
+        "title": "Rooms to leave out",
+        "type": "array",
+        "description": "Names as in the Sonos app. These rooms are removed from Apple Home.",
+        "items": {
+          "title": "Room",
+          "type": "string"
+        }
+      },
+      "songTitles": {
+        "title": "Show the song on the tile",
+        "type": "boolean",
+        "default": true
+      },
+      "hosts": {
+        "title": "IP addresses of speakers",
+        "type": "array",
+        "description": "Only when the speakers are not found by themselves. One address for each Sonos system is enough.",
+        "items": {
+          "title": "IP address",
+          "type": "string",
+          "placeholder": "192.168.1.20"
+        }
+      },
+      "port": {
+        "title": "Port for reports from the speakers",
+        "type": "integer",
+        "description": "Only when a firewall needs a fixed port, from 1024 to 65535. Empty: any free port."
+      },
+      "keepZpTile": {
+        "title": "Keep the TV tile made by Homebridge ZP",
+        "type": "boolean",
+        "default": false,
+        "description": "First turn off \"tv\" in Homebridge ZP. The tile then stays in its room with its automations."
+      }
+    }
+  },
+  "layout": [
+    "name",
+    "language",
+    {
+      "type": "fieldset",
+      "title": "What to show in Apple Home",
+      "items": ["tile", "volume", "mute", "nightSound", "speechEnhancement", "playAlong", "subwoofer", "surrounds", "shuffle", "repeat"]
+    },
+    {
+      "key": "skipRooms",
+      "type": "array",
+      "buttonText": "Add a room",
+      "items": [{ "key": "skipRooms[]", "notitle": true }]
+    },
+    {
+      "type": "fieldset",
+      "title": "Advanced",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "songTitles",
+        {
+          "key": "hosts",
+          "type": "array",
+          "buttonText": "Add an address",
+          "items": [{ "key": "hosts[]", "notitle": true, "placeholder": "192.168.1.20" }]
+        },
+        "port",
+        "keepZpTile"
+      ]
+    }
+  ]
+}

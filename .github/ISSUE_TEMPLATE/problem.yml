@@ -1,0 +1,31 @@
+name: Something does not work
+description: Tell us what happened and we will look at it.
+labels: [bug]
+body:
+  - type: input
+    id: speaker
+    attributes:
+      label: Your speaker
+      placeholder: Arc (Gen 1), two One SL as surrounds
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Lines from the Homebridge log
+      description: Turn on "Homebridge Debug Mode" in the Homebridge settings if you can, then do it once more. Leave out anything private.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: You find them on the status page of Homebridge.
+      placeholder: plugin 1.0.0, Homebridge 2.6.0, Node.js 24.24.0
+    validations:
+      required: true
