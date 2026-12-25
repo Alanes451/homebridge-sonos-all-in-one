@@ -1,4 +1,4 @@
-# Publishes to npm when a GitHub release is published. npm trusts this workflow, so there is no password or token here.
+# Publishes to npm when the owner publishes a GitHub release. npm trusts this workflow, so there is no password or token here.
 name: Publish
 
 on:

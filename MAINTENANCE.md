@@ -21,7 +21,7 @@ This plugin gets a careful look every week. The one who does it is usually Claud
 4. **Homebridge.** New versions of Homebridge and Node.js, and the [requirements for verified plugins](https://github.com/homebridge/plugins/wiki/Verified-Plugins).
 5. **Work.** First what is broken, then what many people miss, then new Sonos features, then making the code and the texts better. Each fix gets a test that fails without it. A new speaker or feature is first added to the simulated household in `test/mock.js`.
 6. **Quiet week?** Look for weak spots: read a part of the code with fresh eyes, try outages, slow answers, strange names, big households and old settings.
-7. **End.** Release if there is something to release, write the log, tell the owner.
+7. **End.** If there is something to release, prepare it and send the owner the link (see below). Write the log, tell the owner.
 
 ## How it is built
 
@@ -50,6 +50,8 @@ Another version of Homebridge can be tested with `HOMEBRIDGE=/path/to/node_modul
 1. Everything on `main`, all tests green on GitHub for every version of Node.js and Homebridge.
 2. Versions: a fix is `1.0.x`, something new is `1.x.0`. Larger changes go out as `1.x.0-beta.1` first and stay there for a week.
 3. Change the version in `package.json` and `package-lock.json` (`npm version --no-git-tag-version`) and write into `CHANGELOG.md` what people get from it, in plain words.
-4. Commit, push, wait for the tests, then create a GitHub release with the tag `v` and the version, with the same text. A beta is marked as a pre-release.
-5. GitHub publishes it to npm by itself. Check that npm has the new version and that it starts in a clean Homebridge.
-6. If a release is bad: `npm deprecate` is for the owner, so tell them at once, and release the last good code as a new version.
+4. Commit, push, wait for the tests.
+5. **The owner publishes it, never the helper.** So nothing gets into people's homes without a person who agrees. Send the owner a link that fills in the form, then they only press **Publish release**: `https://github.com/Alanes451/homebridge-sonos-all-in-one/releases/new?target=main&tag=v1.2.3&title=1.2.3&body=` and the text from the changelog, URL encoded. For a beta add `&prerelease=1`.
+6. GitHub then publishes it to npm by itself. Next time, check that npm has the version and that it starts in a clean Homebridge.
+7. Is the last prepared version not out yet? Then remind the owner and add new changes to that same version.
+8. If a release is bad: `npm deprecate` is for the owner, so tell them at once, and release the last good code as a new version.
