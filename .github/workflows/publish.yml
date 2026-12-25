@@ -27,4 +27,13 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: test "$TAG" = "v$(node -p "require('./package.json').version")"
-      - run: npm publish --tag ${{ github.event.release.prerelease && 'beta' || 'latest' }}
+      - name: Publish, unless npm already has this version
+        env:
+          CHANNEL: ${{ github.event.release.prerelease && 'beta' || 'latest' }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "homebridge-sonos-all-in-one@$VERSION" version 2>/dev/null | grep -qxF "$VERSION"; then
+            echo "npm already has $VERSION"
+          else
+            npm publish --tag "$CHANNEL"
+          fi
