@@ -1,7 +1,7 @@
 {
   "name": "homebridge-sonos-all-in-one",
   "displayName": "Sonos All-in-One",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "description": "Sonos in Apple Home, all in one plugin: the song that plays, volume, next and previous, TV, line-in and favourites, night sound, speech enhancement with levels for Arc Ultra and Beam Ultra, groups. Finds every speaker and soundbar by itself. Local, no cloud, no account.",
   "author": {
     "name": "Alanes451",
