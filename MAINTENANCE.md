@@ -16,11 +16,11 @@ This plugin gets a careful look every week. The one who does it is usually Claud
 ## The weekly round
 
 1. **Start.** `npm ci`, `npm run lint`, `npm test`. Read the last entries of the log.
-2. **People.** New and open issues and pull requests, their comments, the number of downloads (`https://registry.npmjs.org/-/v1/search?text=homebridge-sonos-all-in-one`), and what people write about the plugin on the web. Did the last release cause a problem? Then that comes first.
+2. **People.** New and open issues and pull requests, their comments, the number of downloads (`https://api.npmjs.org/downloads/point/last-week/homebridge-sonos-all-in-one`), and what people write about the plugin on the web. Did the last release cause a problem? Then that comes first. Whoever types "sonos" in Homebridge must find the plugin, this matters to the owner. Homebridge asks `https://registry.npmjs.org/-/v1/search?text=sonos+keywords:homebridge-plugin+not:deprecated&size=99` and shows certified plugins first, then the newest.
 3. **Sonos.** New speakers, new features in the Sonos app and in the speaker software, changes to local control (UPnP). Good sources: the release notes on support.sonos.com, [SoCo](https://github.com/SoCo/SoCo), the [Sonos integration of Home Assistant](https://github.com/home-assistant/core/tree/dev/homeassistant/components/sonos) and the [Sonos API documentation](https://github.com/svrooij/sonos-api-docs). They often notice changes first.
-4. **Homebridge.** New versions of Homebridge and Node.js, and the [requirements for verified plugins](https://github.com/homebridge/plugins/wiki/Verified-Plugins).
+4. **Homebridge.** New versions of Homebridge and Node.js, and what a plugin needs to be [Certified by Homebridge](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge) ([all checks](https://github.com/homebridge/plugins/blob/latest/CHECKS.md)). This replaced "Verified by Homebridge" in December 2026. Only the owner can ask for it. After that each new version is checked, so go through the list before a release.
 5. **Work.** First what is broken, then what many people miss, then new Sonos features, then making the code and the texts better. Each fix gets a test that fails without it. A new speaker or feature is first added to the simulated household in `test/mock.js`.
-6. **Quiet week?** Look for weak spots: read a part of the code with fresh eyes, try outages, slow answers, strange names, big households and old settings.
+6. **Quiet week?** Look for weak spots: read a part of the code with fresh eyes, try outages, slow answers, strange names, big households and old settings. `node test/stress.js 30 7` taps on everything while the speakers fail. The last number makes each run a different one.
 7. **End.** If there is something to release, prepare it and send the owner the link (see below). Write the log, tell the owner.
 
 ## How it is built
@@ -33,6 +33,7 @@ This plugin gets a careful look every week. The one who does it is usually Claud
 | `lib/tile.js` | The now playing tile (a television for Apple Home) |
 | `lib/platform.js` | Settings, start and stop, what is kept for the next start |
 | `test/mock.js` | A pretend household that answers like real speakers |
+| `test/stress.js` | Many things going wrong at once, for quiet weeks |
 
 Things that took time to find out:
 
@@ -42,8 +43,15 @@ Things that took time to find out:
 - With UPnP turned off in the Sonos app a speaker answers 403 or not at all.
 - Very large systems answer `GetZoneGroupState` with an error, but still report their rooms.
 - `keepZpTile` uses the UUID of the television accessory of Homebridge ZP.
+- The name of a tile goes through the network, which takes 63 bytes, and Homebridge adds five of its own. With a longer name Homebridge 2 does not start the tile and Homebridge 1 stops.
+- Homebridge cannot take a tile back. A second one with the same identity is not started by Homebridge 2, and Homebridge 1 stops. So the tile of a room that is gone is kept for the time when the room comes back.
+- Portable surrounds (Sonos 27): two Move 2 or Play turn into surround speakers when they are put down near a soundbar, and into rooms again when somebody carries them away. The plugin takes each `Satellite` with a battery for one of them. This was made from the descriptions of Sonos and was not tried with real speakers yet.
+- Homebridge complains when a command takes longer than three seconds. Homebridge 1.8 can even stop when the accessory is removed before the answer. So nothing keeps it waiting for more than 2.5 seconds.
+- Four rooms of an Amp Multi share one address and have the ports 1400, 1500, 1600 and 1700. Speakers must always be told apart by address and port, or by their identity.
+- npm shows only the first 255 characters of the description.
+- npm can take two weeks to give a new package a place in its search. Other new plugins had theirs as soon as a second version came out after the first downloads were counted. Until then the Homebridge UI before 5.31.0 finds the plugin only by its full name.
 
-Another version of Homebridge can be tested with `HOMEBRIDGE=/path/to/node_modules/homebridge npm test`.
+Another version of Homebridge can be tested with `HOMEBRIDGE=/path/to/node_modules/homebridge npm test`. Do not run the tests twice at the same moment on one computer, the tiles would get other names in the network.
 
 ## Releasing
 

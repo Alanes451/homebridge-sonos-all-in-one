@@ -138,6 +138,24 @@ test('favourites: radio plays as it is, a playlist goes into the queue', async (
   await until(() => kitchen.household.favourites.length === 1, 'a favourite is gone')
 })
 
+test('favourites: songs go into the queue, what is live plays as it is', async () => {
+  const kitchen = room('Kitchen')
+  const speaker = home.find('Kitchen')
+  const queued = async (uri, kind = 'musicTrack') => {
+    speaker.log = []
+    await kitchen.playFavourite({ uri, meta: `<upnp:class>object.item.audioItem.${kind}</upnp:class>` })
+    return speaker.log.includes('AddURIToQueue')
+  }
+  assert.equal(await queued('x-sonos-spotify:spotify%3atrack%3a1?sid=9'), true)
+  assert.equal(await queued('x-sonosapi-hls-static:catalog%2ftracks%2f1?sid=201'), true)
+  assert.equal(await queued('x-sonosapi-hls:live?sid=333'), false)
+  assert.equal(await queued('x-sonosapi-radio:station?sid=236'), false)
+  assert.equal(await queued('hls-radio://http://example.com/live.m3u8'), false)
+  assert.equal(await queued('x-sonos-http:show.mp4?sid=1', 'audioBroadcast.#programme'), false)
+  assert.equal(await queued('x-sonos-http:book.mp4?sid=239', 'audioBook'), false)
+  assert.equal(await queued('x-rincon-cpcontainer:1006206cspotify%3aplaylist?sid=9'), true)
+})
+
 test('groups: play along, control together, leave', async () => {
   const [living, kitchen, bedroom] = ['Living Room', 'Kitchen', 'Bedroom'].map(room)
   await living.power(false)
@@ -214,6 +232,32 @@ test('a room that becomes part of another one is given back', async () => {
   await until(() => room('Garden & Pool') && room('Garden & Pool').ready, 'and back')
 })
 
+test('a portable speaker that is a surround speaker for a while stays, but is left alone', async () => {
+  const garden = room('Garden & Pool')
+  const speaker = home.find('Garden & Pool')
+  await until(() => garden.live && garden.sound, 'reports')
+  const gone = []
+  const note = ({ name }) => gone.push(name)
+  sonos.on('gone', note)
+  home.serve(speaker, home.find('Living Room'))
+  await until(() => !garden.online, 'it is a surround speaker')
+  await until(() => !speaker.subscriptions.length, 'no reports any more')
+  speaker.log = []
+  await assert.rejects(garden.setVolume(77), /part of another room/)
+  await assert.rejects(garden.power(true), /part of another room/)
+  speaker.change({ volume: 12 })
+  garden.glance()
+  await sleep(500)
+  assert.deepEqual([garden.online, garden.sound.volume === 12, speaker.log], [false, false, []])
+  home.serve(speaker)
+  await until(() => garden.online && garden.live && garden.sound.volume === 12, 'a room of its own again')
+  assert.equal(room('Garden & Pool'), garden)
+  await garden.setVolume(13)
+  assert.equal(speaker.volume, 13)
+  assert.deepEqual(gone, [])
+  sonos.off('gone', note)
+})
+
 test('UPnP turned off in the Sonos app is explained', async () => {
   const speaker = home.find('Bedroom')
   speaker.refuses = true
@@ -232,6 +276,23 @@ test('speakers are found in the network', async (t) => {
   const own = Object.values(require('node:os').networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal)
   if (!own) return t.skip('this computer has no network')
   assert.deepEqual(await upnp.search(700, { host: own.address, port }), [{ host: '127.0.0.1', port: home.speakers[0].port }])
+  assert.equal(await upnp.ownAddress({ host: own.address, port }), own.address)
+  await assert.rejects(upnp.ownAddress({ host: 'no-such-speaker.invalid', port }))
+})
+
+test('a room that cannot be shown does not stop the others, or even Homebridge', async (t) => {
+  const other = new Sonos(log, { hosts: [{ host: '127.0.0.1', port: home.speakers[0].port }] })
+  t.after(() => other.stop())
+  const shown = []
+  other.on('room', ({ name }) => {
+    if (name !== 'Kitchen') return shown.push(name)
+    throw new Error('Cannot Bridge more than 149 Accessories')
+  })
+  await other.start()
+  await until(() => shown.length === 3, 'three rooms')
+  home.reportTopology()
+  await sleep(300)
+  assert.ok(lines.some((line) => /^error: .*Cannot Bridge more than 149 Accessories/.test(line)))
 })
 
 test('a very large system, which cannot list its rooms, still shows up', async () => {

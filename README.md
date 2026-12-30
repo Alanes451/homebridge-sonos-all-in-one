@@ -26,14 +26,14 @@ It finds your rooms by itself and talks to the speakers inside your home network
 | **Night Sound** | | soundbars, Amp |
 | **Speech Enhancement** | A slider with four levels on Arc Ultra and Beam Ultra, a switch on the others. | soundbars, Amp |
 | **Play Along** | On: the room joins the group that plays. Off: it leaves the group. | two or more rooms |
-| **Battery** | | Move, Roam |
+| **Battery** | | Move, Roam, Play |
 | Subwoofer, Surrounds, Shuffle, Repeat | Off until you turn them on in the settings. | where present |
 
 All of it can be used in scenes and automations, for example *night sound on after 10 pm* or *pause everything when the last person leaves*. Changes that you make in the Sonos app, in Spotify or on the speaker show up within a second or two.
 
 ## Install
 
-1. In Homebridge open **Plugins**, search for **Sonos** and install **Sonos All-in-One**.
+1. In Homebridge open **Plugins**, search for **Sonos** and install **Sonos All-in-One**. If it is not in the list, search for `homebridge-sonos-all-in-one`.
 2. Save the settings and restart Homebridge. Your rooms appear in Apple Home.
 3. Add the now playing tile, once for each room: in the Home app tap **+**, **Add Accessory**, **More options**, choose the room and enter the code of your Homebridge. Apple does not let a bridge bring such tiles along, so they are added one by one.
 
@@ -87,17 +87,18 @@ Everything is in the settings form of the plugin, nothing is required.
 - **TV sound cannot be paused.** While the TV plays, off means mute.
 - **Play and pause work for the whole group**, as in the Sonos app. Volume and mute are for the one room.
 - **A favourite playlist replaces the queue** of the room.
+- **Portable surrounds:** while two Move 2 or Play are the surround speakers of a soundbar, their own rooms show "No Response". They keep their place in Apple Home and go on when they are rooms again.
 
 ## If something does not work
 
 - **No speaker is found.** Check in the Sonos app that *Account > Privacy & Security > Connection Security > UPnP* is on (it is by default). Homebridge and the speakers must be in the same network. If they are in different ones, enter the IP address of one speaker in the settings under *Advanced*.
-- **A room shows "No Response".** The speaker is off, asleep or without network. It comes back by itself.
+- **A room shows "No Response".** The speaker is off, asleep, without network or a surround speaker at the moment. It comes back by itself.
 - **The song on the tile stays the same.** Apple Home needs a home hub (Apple TV or HomePod) for live changes.
 - Anything else: [open an issue](https://github.com/Alanes451/homebridge-sonos-all-in-one/issues) with the model of your speaker and the lines from the Homebridge log.
 
 ## Speakers
 
-The plugin asks each speaker what it can do, so it is not tied to a list of models. It runs at the author's home with a **Beam Ultra**. Arc Ultra, Ray, Era 100 and Move 2, groups and outages are tested with a simulated Sonos system. If you have another speaker, please [tell us how it works](https://github.com/Alanes451/homebridge-sonos-all-in-one/issues/new?template=speaker.yml), also when all is fine.
+The plugin asks each speaker what it can do, so it is not tied to a list of models. Each zone of an Amp Multi is a room of its own. It runs at the author's home with a **Beam Ultra**. Arc Ultra, Ray, Era 100 and Move 2, groups, portable surrounds and outages are tested with a simulated Sonos system. If you have another speaker, please [tell us how it works](https://github.com/Alanes451/homebridge-sonos-all-in-one/issues/new?template=speaker.yml), also when all is fine.
 
 It needs Homebridge 1.8 or 2 and Node.js 22, 24 or 26, and it has no other dependencies.
 

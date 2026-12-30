@@ -31,7 +31,7 @@ class Speaker {
     this.id = id || `RINCON_B8E93700000${index}01400`
     this.leaderId = this.id
     Object.assign(this, { volume: 10, mute: 0, state: 'STOPPED', uri: `x-rincon-queue:${this.id}#0`, meta: '', stream: '' })
-    Object.assign(this, { track: 0, tracks: TRACKS, mode: 'NORMAL', visible: true, refuses: false, subscriptions: [], log: [], asked: 0 })
+    Object.assign(this, { track: 0, tracks: TRACKS, mode: 'NORMAL', visible: true, refuses: false, slow: 0, subscriptions: [], log: [], asked: 0 })
   }
 
   async plugIn () {
@@ -98,8 +98,9 @@ class Speaker {
     let body = ''
     req.setEncoding('utf8')
     req.on('data', (chunk) => { body += chunk })
-    req.on('end', () => {
+    req.on('end', async () => {
       this.asked++
+      if (this.slow) await new Promise((resolve) => setTimeout(resolve, this.slow))
       if (this.refuses) {
         res.statusCode = 403
         return res.end()
@@ -278,6 +279,13 @@ class Household {
     this.reportTopology()
   }
 
+  // As if a portable speaker was put down behind the sofa, where it is a surround speaker of the soundbar, or taken away again.
+  serve (speaker, soundbar = null) {
+    speaker.serves = soundbar && soundbar.id
+    this.move(speaker, soundbar ? soundbar.id : speaker.id)
+    this.reportTopology()
+  }
+
   reportTopology () {
     setTimeout(() => this.speakers.forEach((speaker) => speaker.server.listening && speaker.report('ZoneGroupTopology')), 10)
   }
@@ -291,24 +299,32 @@ class Household {
 
   topology () {
     const attribute = (values) => Object.entries(values).map(([name, value]) => ` ${name}="${encode(value)}"`).join('')
+    const location = (port) => `http://127.0.0.1:${port}/xml/device_description.xml`
+    const more = ({ battery }) => battery
+      ? `RawBattPct:${battery.level},BattPct:${battery.level},BattChg:${battery.charging ? 'CHARGING' : 'NOT_CHARGING'},BattTmp:27`
+      : ''
+    const plugged = this.speakers.filter(({ server }) => server && server.listening)
+    const present = plugged.filter(({ serves }) => !serves)
     const member = (speaker) => {
-      const { id, name, port, bonded, battery, visible } = speaker
-      const location = `http://127.0.0.1:${port}/xml/device_description.xml`
-      const satellites = bonded.map((channel, index) => ({ channel, id: `${id.slice(0, 16)}${index}F01400` }))
+      const { id, name, port, bonded, visible } = speaker
+      const guests = plugged.filter(({ serves }) => serves === id)
+      const satellites = [
+        ...bonded.map((channel, index) => ({ channel, id: `${id.slice(0, 16)}${index}F01400`, at: 'http://127.0.0.9:1400/xml/device_description.xml' })),
+        ...guests.map((one, index) => ({ channel: ['LR', 'RR'][index], id: one.id, at: location(one.port), more: more(one) }))
+      ]
       const map = [`${id}:LF,RF`, ...satellites.map((one) => `${one.id}:${one.channel}`)].join(';')
       const values = {
         UUID: id,
-        Location: location,
+        Location: location(port),
         ZoneName: name,
         ...(visible ? {} : { Invisible: 1 }),
-        ...(bonded.length && { HTSatChanMapSet: map }),
+        ...(satellites.length && { HTSatChanMapSet: map }),
         SoftwareVersion: '92.1-58200',
-        MoreInfo: battery ? `RawBattPct:${battery.level},BattPct:${battery.level},BattChg:${battery.charging ? 'CHARGING' : 'NOT_CHARGING'},BattTmp:27` : ''
+        MoreInfo: more(speaker)
       }
-      const inside = satellites.map((one) => `<Satellite${attribute({ UUID: one.id, Location: 'http://127.0.0.9:1400/xml/device_description.xml', ZoneName: name, Invisible: 1 })}/>`)
+      const inside = satellites.map((one) => `<Satellite${attribute({ UUID: one.id, Location: one.at, ZoneName: name, Invisible: 1, HTSatChanMapSet: map, MoreInfo: one.more || '' })}/>`)
       return `<ZoneGroupMember${attribute(values)}>${inside.join('')}</ZoneGroupMember>`
     }
-    const present = this.speakers.filter(({ server }) => server && server.listening)
     const groups = [...new Set(present.map(({ leaderId }) => leaderId))].map((leaderId) =>
       `<ZoneGroup Coordinator="${leaderId}" ID="${leaderId}:${this.count}">` +
       `${present.filter((speaker) => speaker.leaderId === leaderId).map(member).join('')}</ZoneGroup>`)

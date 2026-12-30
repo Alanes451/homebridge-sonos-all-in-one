@@ -4,7 +4,7 @@ const { test } = require('node:test')
 const labels = require('../lib/labels')
 const { readSettings } = require('../lib/platform')
 const { parseTopology, songName } = require('../lib/sonos')
-const { attributes, clean, decode, encode, tag } = require('../lib/text')
+const { attributes, clean, decode, encode, fit, nameFor, tag } = require('../lib/text')
 
 // The rule that Homebridge checks each name against.
 const ACCEPTED = /^[\p{L}\p{N}](?:[\p{L}\p{N}\p{Zs}\u2019'&!._:;()/,-]*[\p{L}\p{N}])?$/u
@@ -21,6 +21,26 @@ test('names are cleaned so that Apple Home accepts them', () => {
   assert.equal(clean('Amerika (Live)'), 'Amerika Live')
   assert.equal(clean('Song (feat. Peha) - Lucie'), 'Song (feat. Peha) - Lucie')
   assert.equal(clean('🔥'), '')
+})
+
+test('long names are cut in the right place', () => {
+  assert.equal(nameFor('Kitchen', 'Volume'), 'Kitchen Volume')
+  assert.equal(nameFor('🎵', 'Volume'), 'Volume')
+  const long = 'The really big living room with the view of the garden and the lake'
+  assert.equal(nameFor(long, 'Speech Enhancement'), 'The really big living room with the view Speech Enhancement')
+  for (const name of [long, 'Гостиная и библиотека на первом этаже Sonos', '子供たちの部屋とゲストルームのスピーカー Sonos', 'Kitchen (Sonos)']) {
+    assert.match(fit(name, 58), ACCEPTED)
+    assert.ok(Buffer.byteLength(fit(name, 58)) <= 58)
+  }
+  assert.equal(fit('Obývačka Sonos', 58), 'Obývačka Sonos')
+  assert.equal(fit('子供たちの部屋', 10), '子供た')
+  assert.equal(fit('🎵', 58), '')
+})
+
+test('the description fits into the list of plugins', () => {
+  // npm cuts it after 255 characters, in the middle of a word.
+  const { description } = require('../package.json')
+  assert.ok(description.length <= 255, String(description.length))
 })
 
 test('XML goes there and back', () => {
@@ -61,7 +81,7 @@ test('wrong settings fall back to safe ones', () => {
 test('rooms, groups, surrounds, stereo pairs and batteries are recognised', () => {
   const member = (id, name, more = '') =>
     `<ZoneGroupMember UUID="${id}" Location="http://192.168.1.${id.slice(-1)}:1400/xml/device_description.xml" ZoneName="${name}"${more}`
-  const { rooms, bonded, addresses } = parseTopology('<ZoneGroupState><ZoneGroups>' +
+  const { rooms, bonded, satellites, addresses } = parseTopology('<ZoneGroupState><ZoneGroups>' +
     '<ZoneGroup ID="A1:7" Coordinator="A1">' +
     member('A1', 'TV &amp; &gt; more', ' HTSatChanMapSet="A1:LF,RF;B2:LR;B3:RR;B4:SW">') +
     '<Satellite UUID="B2" Location="http://192.168.1.2:1400/xml/device_description.xml" ZoneName="TV" Invisible="1"/></ZoneGroupMember>' +
@@ -73,9 +93,9 @@ test('rooms, groups, surrounds, stereo pairs and batteries are recognised', () =
     [['A1', 'TV & > more', 'A1'], ['A5', 'Kitchen', 'A1'], ['A7', 'Move', 'A7']])
   assert.deepEqual(rooms.map(({ sub, surround }) => [sub, surround]), [[true, true], [false, false], [false, false]])
   assert.deepEqual(rooms[2].battery, { level: 42, charging: true })
-  assert.deepEqual(bonded, ['B2', 'B6', 'A8'])
+  assert.deepEqual([bonded, satellites], [['B2', 'B6', 'A8'], ['B2']])
   assert.equal(addresses.length, 6)
-  assert.deepEqual(parseTopology(''), { rooms: [], bonded: [], addresses: [] })
+  assert.deepEqual(parseTopology(''), { rooms: [], bonded: [], satellites: [], addresses: [] })
 })
 
 test('song names', () => {
